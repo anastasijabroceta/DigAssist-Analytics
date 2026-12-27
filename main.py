@@ -8,6 +8,13 @@ from src.analysis.statistics import (
     calculate_weekday_statistics
 )
 
+from src.visualization.charts import (
+    plot_time_series,
+    plot_weekday_sales,
+    plot_histogram,
+    plot_boxplot
+)
+
 
 def main():
 
@@ -16,15 +23,34 @@ def main():
     else:
         daily = run_preprocessing()
 
-    statistics = calculate_statistics(daily)
+    # Izbor proizvoda
+    selected_product = 9681
 
-    print("\nDESKRIPTIVNA STATISTIKA:")
+    product_data = daily[
+        daily["product_code"] == selected_product
+    ].copy()
+
+    # Statisticka analiza izabranog proizvoda
+    statistics = calculate_statistics(product_data)
+
+    weekday_statistics = calculate_weekday_statistics(
+        product_data
+    )
+
     print(statistics.round(2).T)
 
-    weekday_statistics = calculate_weekday_statistics(daily)
+    print(
+        weekday_statistics.round(2).to_string(index=False)
+    )
 
-    print("\nSTATISTIKA PO DANIMA U SEDMICI:")
-    print(weekday_statistics.round(2).to_string(index=False))
+    # Graficki prikazi
+    plot_time_series(product_data).show()
+
+    plot_weekday_sales(weekday_statistics).show()
+
+    plot_histogram(product_data).show()
+
+    plot_boxplot(product_data).show()
 
 
 if __name__ == "__main__":
