@@ -1,48 +1,30 @@
-
 from config import DAILY_SALES_FILE
 
-from src.preprocessing.pipeline import (
-    run_preprocessing
-)
+from src.preprocessing.pipeline import run_preprocessing
+from src.preprocessing.data_loader import load_daily_sales
 
-from src.preprocessing.data_loader import (
-    load_daily_sales
+from src.analysis.statistics import (
+    calculate_statistics,
+    calculate_weekday_statistics
 )
 
 
 def main():
 
     if DAILY_SALES_FILE.exists():
-
-        print("Ucitavanje obradjenih podataka...")
         daily = load_daily_sales()
-
     else:
-
-        print("Pokretanje pripreme podataka...")
         daily = run_preprocessing()
 
-    print("\nBroj dnevnih vrijednosti:")
-    print(len(daily))
+    statistics = calculate_statistics(daily)
 
-    print("\nBroj vrijednosti po proizvodima:")
-    print(daily.groupby("product_name").size())
+    print("\nDESKRIPTIVNA STATISTIKA:")
+    print(statistics.round(2).T)
 
-    print("\nNedostajuce kolicine:")
-    print(daily["quantity"].isna().sum())
+    weekday_statistics = calculate_weekday_statistics(daily)
 
-    print("\nBroj dana sa nultom prodajom:")
-    print(
-        daily[daily["quantity"] == 0]
-        .groupby("product_name")
-        .size()
-    )
-
-    print("\nUkupna prodaja po proizvodima:")
-    print(
-        daily.groupby("product_name")["quantity"]
-        .sum()
-    )
+    print("\nSTATISTIKA PO DANIMA U SEDMICI:")
+    print(weekday_statistics.round(2).to_string(index=False))
 
 
 if __name__ == "__main__":
