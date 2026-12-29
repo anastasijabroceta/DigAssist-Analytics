@@ -14,7 +14,7 @@ from src.visualization.charts import (
     plot_histogram,
     plot_boxplot
 )
-
+from src.evaluation.split import split_time_series
 
 def main():
 
@@ -51,6 +51,18 @@ def main():
     plot_histogram(product_data).show()
 
     plot_boxplot(product_data).show()
+
+    train, validation, test = split_time_series(product_data)
+
+    for name, dataset in [
+    ("TRENING", train),
+    ("VALIDACIJA", validation),
+    ("TEST", test)
+    ]:
+        print(f"\n{name}")
+        print(f"Broj dana: {len(dataset)}")
+        print(f"Pocetak: {dataset['date'].min().date()}")
+        print(f"Kraj: {dataset['date'].max().date()}")
 
 
 if __name__ == "__main__":
