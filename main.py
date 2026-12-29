@@ -15,7 +15,13 @@ from src.visualization.charts import (
     plot_boxplot
 )
 from src.evaluation.split import split_time_series
+from src.analysis.seasonality import (
+    decompose_series,
+    calculate_strength
+)
 
+from src.visualization.charts import plot_stl
+from config import PRODUCTS
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -64,6 +70,49 @@ def main():
         print(f"Pocetak: {dataset['date'].min().date()}")
         print(f"Kraj: {dataset['date'].max().date()}")
 
+    # STL dekompozicija trening skupa
 
+    result = decompose_series(train)
+
+    strength = calculate_strength(result)
+
+    print("\nSTL DEKOMPOZICIJA:")
+
+    print(
+    f"Jacina sezonalnosti: "
+    f"{strength['seasonal_strength']:.4f}"
+    )
+
+    print(
+    f"Jacina trenda: "
+    f"{strength['trend_strength']:.4f}"
+    )
+    print("\nPOREDJENJE SEZONALNOSTI ARTIKALA:")
+
+    for code, name in PRODUCTS.items():
+
+        data = daily[
+        daily["product_code"] == code
+        ].copy()
+
+        train, validation, test = split_time_series(data)
+
+        result = decompose_series(train)
+
+        strength = calculate_strength(result)
+
+        print(f"\n{name}")
+
+        print(
+        f"Sezonalnost: "
+        f"{strength['seasonal_strength']:.4f}"
+        )
+
+        print(
+        f"Trend: "
+        f"{strength['trend_strength']:.4f}"
+        )
+
+        plot_stl(result).show()
 if __name__ == "__main__":
     main()

@@ -1,5 +1,6 @@
 import plotly.express as px
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
 def plot_time_series(product_data):
 
@@ -133,5 +134,62 @@ def plot_boxplot(product_data):
         height=250,
         showlegend=False
     )
+
+    return fig
+
+def plot_stl(result):
+
+    fig = make_subplots(
+        rows=4,
+        cols=1,
+        shared_xaxes=True,#Zajednička vremenska osa
+        vertical_spacing=0.06,
+        subplot_titles=[
+            "Originalna vremenska serija",
+            "Trend",
+            "Sezonska komponenta",
+            "Reziduali"
+        ]
+    )
+
+    components = [
+        (result.observed, "#2563A6"),
+        (result.trend, "#0D9488"),
+        (result.seasonal, "#B88629"),
+        (result.resid, "#64748B")
+    ]
+
+    for i, (component, color) in enumerate(
+        components, start=1
+    ):
+
+        fig.add_trace(
+            go.Scatter(
+                x=component.index,
+                y=component.values,
+                mode="lines",
+                line=dict(color=color, width=1.5)
+            ),
+            row=i,#Red u kojem se crta komponenta
+            col=1
+        )
+
+    fig.update_layout(
+        title="STL dekompozicija vremenske serije",
+        template="plotly_white",
+        height=800,
+        showlegend=False
+    )
+
+    fig.update_xaxes(
+        title_text="Datum",
+        row=4,
+        col=1
+    )
+
+    fig.update_yaxes(title_text="Količina", row=1, col=1)
+    fig.update_yaxes(title_text="Trend", row=2, col=1)
+    fig.update_yaxes(title_text="Efekat", row=3, col=1)
+    fig.update_yaxes(title_text="Greška", row=4, col=1)
 
     return fig
