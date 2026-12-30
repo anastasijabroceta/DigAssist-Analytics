@@ -193,3 +193,81 @@ def plot_stl(result):
     fig.update_yaxes(title_text="Greška", row=4, col=1)
 
     return fig
+
+def plot_acf(result):
+
+    fig = go.Figure()
+
+    # Donja granica
+    fig.add_trace(go.Scatter(
+        x=result["lag"],
+        y=result["lower"],
+        mode="lines",
+        line=dict(width=0),
+        showlegend=False,
+        hoverinfo="skip"
+    ))
+
+    # Gornja granica i osjencena oblast
+    fig.add_trace(go.Scatter(
+        x=result["lag"],
+        y=result["upper"],
+        mode="lines",
+        line=dict(width=0),
+        fill="tonexty",
+        fillcolor="rgba(37, 99, 166, 0.15)",
+        name="95% granice"
+    ))
+
+    # Vertikalne linije
+    for lag, value in zip(result["lag"], result["acf"]):
+
+        color = (
+            "#D97706"
+            if lag > 0 and lag % 7 == 0
+            else "#2563A6"
+        )
+
+        fig.add_shape(
+            type="line",
+            x0=lag,
+            x1=lag,
+            y0=0,
+            y1=value,
+            line=dict(color=color, width=2)
+        )
+
+    # Tacke na vrhovima linija
+    fig.add_trace(go.Scatter(
+        x=result["lag"],
+        y=result["acf"],
+        mode="markers",
+        marker=dict(
+            size=7,
+            color=[
+                "#D97706"
+                if lag > 0 and lag % 7 == 0
+                else "#2563A6"
+                for lag in result["lag"]
+            ]
+        ),
+        name="Autokorelacija"
+    ))
+
+    fig.add_hline(
+        y=0,
+        line_color="gray"
+    )
+
+    fig.update_layout(
+        title="ACF - Autokorelacija vremenske serije",
+        xaxis_title="Lag (broj dana)",
+        yaxis_title="Autokorelacija",
+        template="plotly_white",
+        height=450
+    )
+
+    fig.update_xaxes(dtick=7)
+    fig.update_yaxes(range=[-1.05, 1.05])
+
+    return fig

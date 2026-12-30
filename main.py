@@ -22,6 +22,9 @@ from src.analysis.seasonality import (
 
 from src.visualization.charts import plot_stl
 from config import PRODUCTS
+
+from src.analysis.autocorrelation import calculate_acf
+from src.visualization.charts import plot_acf
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -114,5 +117,38 @@ def main():
         )
 
         plot_stl(result).show()
+
+        #autocorelation
+        acf_result = calculate_acf(train)
+
+        print("\nACF ANALIZA:")
+
+        print(
+        acf_result[
+        acf_result["lag"].isin([1, 7, 14, 21, 28, 35, 42])
+        ].round(4).to_string(index=False)
+        )
+
+        plot_acf(acf_result).show()
+
+        print("\nPOREDJENJE AUTOKORELACIJA:")
+
+    for code, name in PRODUCTS.items():
+
+        data = daily[
+        daily["product_code"] == code
+        ].copy()
+
+        train, validation, test = split_time_series(data)
+
+        result = calculate_acf(train)
+
+        print(f"\n{name}")
+
+        print(
+        result[
+            result["lag"].isin([1, 7, 14, 21, 28, 35, 42])
+        ].round(4).to_string(index=False)
+        )
 if __name__ == "__main__":
     main()
