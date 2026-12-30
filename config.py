@@ -57,3 +57,5 @@ TEST_RATIO = 0.15
 
 ACF_LAGS = 42#6 kompletnih sedmicnih ciklusa
 PACF_LAGS = 42
+
+SIGNIFICANCE_LEVEL = 0.05

@@ -35,6 +35,7 @@ from src.visualization.charts import (
     plot_acf,
     plot_pacf
 )
+from src.analysis.stationarity import calculate_adf
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -194,5 +195,35 @@ def main():
         .round(4)
         .to_string(index=False)
         )
+        print("\nADF TEST STACIONARNOSTI:")
+
+    for code, name in PRODUCTS.items():
+
+        data = daily[
+        daily["product_code"] == code
+        ].copy()
+
+        train, validation, test = split_time_series(data)
+
+        result = calculate_adf(train)
+
+        print(f"\n{name}")
+
+        print(f"ADF statistika: {result['statistic']:.4f}")
+        print(f"P-vrijednost: {result['p_value']:.8f}")
+        print(f"Broj pomaka: {result['lags']}")
+        print(f"Broj opservacija: {result['observations']}")
+
+        print("Kriticne vrijednosti:")
+        print(f"  1%:  {result['critical_1']:.4f}")
+        print(f"  5%:  {result['critical_5']:.4f}")
+        print(f"  10%: {result['critical_10']:.4f}")
+
+        if result["reject_unit_root"]:
+            print("Zakljucak: Odbacujemo nultu hipotezu.")
+            print("Nema dokaza za potrebu obicnog diferenciranja na osnovu ADF testa.")
+        else:
+            print("Zakljucak: Ne odbacujemo nultu hipotezu.")
+            print("Potrebno je razmotriti diferenciranje.")
 if __name__ == "__main__":
     main()
