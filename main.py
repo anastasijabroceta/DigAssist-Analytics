@@ -25,6 +25,16 @@ from config import PRODUCTS
 
 from src.analysis.autocorrelation import calculate_acf
 from src.visualization.charts import plot_acf
+
+from src.analysis.autocorrelation import (
+    calculate_acf,
+    calculate_pacf
+)
+
+from src.visualization.charts import (
+    plot_acf,
+    plot_pacf
+)
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -149,6 +159,40 @@ def main():
         result[
             result["lag"].isin([1, 7, 14, 21, 28, 35, 42])
         ].round(4).to_string(index=False)
+        )
+
+        pacf_result = calculate_pacf(train)
+
+        print("\nPACF ANALIZA:")
+
+        print(
+        pacf_result
+        .iloc[1:15]
+        .round(4)
+        .to_string(index=False)
+    )
+
+    plot_pacf(pacf_result).show()
+
+    print("\nPOREDJENJE PARCIJALNIH AUTOKORELACIJA:")
+
+    for code, name in PRODUCTS.items():
+
+        data = daily[
+        daily["product_code"] == code
+        ].copy()
+
+        train, validation, test = split_time_series(data)
+
+        result = calculate_pacf(train)
+
+        print(f"\n{name}")
+
+        print(
+        result
+        .iloc[1:15]
+        .round(4)
+        .to_string(index=False)
         )
 if __name__ == "__main__":
     main()

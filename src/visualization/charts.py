@@ -194,7 +194,7 @@ def plot_stl(result):
 
     return fig
 
-def plot_acf(result):
+def plot_correlation(result, column, title, y_title):
 
     fig = go.Figure()
 
@@ -208,7 +208,7 @@ def plot_acf(result):
         hoverinfo="skip"
     ))
 
-    # Gornja granica i osjencena oblast
+    # Gornja granica
     fig.add_trace(go.Scatter(
         x=result["lag"],
         y=result["upper"],
@@ -219,15 +219,18 @@ def plot_acf(result):
         name="95% granice"
     ))
 
+    colors = [
+        "#D97706" if lag > 0 and lag % 7 == 0
+        else "#2563A6"
+        for lag in result["lag"]
+    ]
+
     # Vertikalne linije
-    for lag, value in zip(result["lag"], result["acf"]):
-
-        color = (
-            "#D97706"
-            if lag > 0 and lag % 7 == 0
-            else "#2563A6"
-        )
-
+    for lag, value, color in zip(
+        result["lag"],
+        result[column],
+        colors
+    ):
         fig.add_shape(
             type="line",
             x0=lag,
@@ -237,21 +240,16 @@ def plot_acf(result):
             line=dict(color=color, width=2)
         )
 
-    # Tacke na vrhovima linija
+    # Tacke
     fig.add_trace(go.Scatter(
         x=result["lag"],
-        y=result["acf"],
+        y=result[column],
         mode="markers",
         marker=dict(
             size=7,
-            color=[
-                "#D97706"
-                if lag > 0 and lag % 7 == 0
-                else "#2563A6"
-                for lag in result["lag"]
-            ]
+            color=colors
         ),
-        name="Autokorelacija"
+        name=y_title
     ))
 
     fig.add_hline(
@@ -260,9 +258,9 @@ def plot_acf(result):
     )
 
     fig.update_layout(
-        title="ACF - Autokorelacija vremenske serije",
+        title=title,
         xaxis_title="Lag (broj dana)",
-        yaxis_title="Autokorelacija",
+        yaxis_title=y_title,
         template="plotly_white",
         height=450
     )
@@ -271,3 +269,22 @@ def plot_acf(result):
     fig.update_yaxes(range=[-1.05, 1.05])
 
     return fig
+
+def plot_acf(result):
+
+    return plot_correlation(
+        result,
+        column="acf",
+        title="ACF - Autokorelacija vremenske serije",
+        y_title="Autokorelacija"
+    )
+
+
+def plot_pacf(result):
+
+    return plot_correlation(
+        result,
+        column="pacf",
+        title="PACF - Parcijalna autokorelacija",
+        y_title="Parcijalna autokorelacija"
+    )
