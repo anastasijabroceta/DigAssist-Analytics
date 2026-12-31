@@ -36,6 +36,9 @@ from src.visualization.charts import (
     plot_pacf
 )
 from src.analysis.stationarity import calculate_adf
+import pandas as pd
+
+from src.models.seasonal_naive import seasonal_naive_forecast
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -225,5 +228,42 @@ def main():
         else:
             print("Zakljucak: Ne odbacujemo nultu hipotezu.")
             print("Potrebno je razmotriti diferenciranje.")
+
+        print("\nSEASONAL NAIVE PROGNOZA:")
+
+    for code, name in PRODUCTS.items():
+
+        data = daily[
+        daily["product_code"] == code
+        ].copy()
+
+        train, validation, test = split_time_series(data)
+
+        train_series = (
+        train
+        .sort_values("date")
+        .set_index("date")["quantity"]
+        .asfreq("D")
+        )
+
+        forecast = seasonal_naive_forecast(train_series)
+
+        actual = (
+        validation
+        .sort_values("date")
+        .set_index("date")["quantity"]
+        .reindex(forecast.index)
+        )
+
+        comparison = pd.DataFrame({
+        "actual": actual,
+        "forecast": forecast
+        })
+
+        print(f"\n{name}")
+        print(comparison)
+
+        print(f"Stvarna prodaja: {actual.sum():.2f}")
+        print(f"Prognozirana prodaja: {forecast.sum():.2f}")
 if __name__ == "__main__":
     main()
