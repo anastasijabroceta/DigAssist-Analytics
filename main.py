@@ -1,6 +1,8 @@
 from config import DAILY_SALES_FILE
 from src.visualization.charts import plot_forecast_comparison
-from evaluation.validation import walk_forward_validation
+from src.models.holt_winters import holt_winters_forecast
+from src.models.seasonal_naive import seasonal_naive_forecast
+from src.evaluation.validation import walk_forward_validation
 from src.preprocessing.pipeline import run_preprocessing
 from src.preprocessing.data_loader import load_daily_sales
 
@@ -40,17 +42,16 @@ from src.analysis.stationarity import calculate_adf
 import pandas as pd
 
 from src.models.seasonal_naive import seasonal_naive_forecast
-<<<<<<< HEAD
+
 from src.evaluation.validation import walk_forward_validation
 from src.models.seasonal_naive import seasonal_naive_forecast
 from src.visualization.charts import plot_forecast_comparison
-=======
 from src.models.holt_winters import holt_winters_forecast
 models = {
     "Seasonal Naive": seasonal_naive_forecast,
     "Holt-Winters": holt_winters_forecast
 }
->>>>>>> feature/forecasting-models
+
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -242,10 +243,6 @@ def main():
             print("Potrebno je razmotriti diferenciranje.")
 
         
-        print("\nSEASONAL NAIVE - WALK FORWARD VALIDACIJA:")
-
-    all_metrics = []
-
     print("\nWALK FORWARD VALIDACIJA MODELA:")
 
     all_metrics = []
@@ -254,7 +251,7 @@ def main():
 
         data = daily[
         daily["product_code"] == code
-    ].copy()
+        ].copy()
 
         train, validation, test = split_time_series(data)
 
@@ -263,39 +260,42 @@ def main():
         .sort_values("date")
         .set_index("date")["quantity"]
         .asfreq("D")
-    )
+        )
 
         validation_series = (
         validation
         .sort_values("date")
         .set_index("date")["quantity"]
         .asfreq("D")
-    )
+        )
 
-        results, metrics = walk_forward_validation(
-        train_series,
-        validation_series,
-        seasonal_naive_forecast
-    )
+        for model_name, forecast_function in models.items():
 
-        print(f"\n{name}")
+            results, metrics = walk_forward_validation(
+            train_series,
+            validation_series,
+            forecast_function
+            )
 
-        print(results.head(7))
+            print(f"\n{name} - {model_name}")
 
-        print(f"Broj prognoziranih dana: {len(results)}")
-        print(f"MAE: {metrics['MAE']:.4f}")
-        print(f"RMSE: {metrics['RMSE']:.4f}")
+            print(results.head(7))
 
-        all_metrics.append({
-        "product": name,
-        "model": "Seasonal Naive",
-        **metrics
-        })
-        plot_forecast_comparison(
-        results,
-        name,
-        "Seasonal Naive"
-    ).show()
+            print(f"Broj prognoziranih dana: {len(results)}")
+            print(f"MAE: {metrics['MAE']:.4f}")
+            print(f"RMSE: {metrics['RMSE']:.4f}")
+
+            all_metrics.append({
+            "product": name,
+            "model": model_name,
+            **metrics
+            })
+
+            plot_forecast_comparison(
+            results,
+            name,
+            model_name
+            ).show()
 
     metrics_df = pd.DataFrame(all_metrics)
 
