@@ -1,5 +1,6 @@
 from config import DAILY_SALES_FILE
-
+from src.visualization.charts import plot_forecast_comparison
+from evaluation.validation import walk_forward_validation
 from src.preprocessing.pipeline import run_preprocessing
 from src.preprocessing.data_loader import load_daily_sales
 
@@ -39,6 +40,11 @@ from src.analysis.stationarity import calculate_adf
 import pandas as pd
 
 from src.models.seasonal_naive import seasonal_naive_forecast
+from src.models.holt_winters import holt_winters_forecast
+models = {
+    "Seasonal Naive": seasonal_naive_forecast,
+    "Holt-Winters": holt_winters_forecast
+}
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -231,6 +237,10 @@ def main():
 
         print("\nSEASONAL NAIVE PROGNOZA:")
 
+    print("\nWALK FORWARD VALIDACIJA MODELA:")
+
+    all_metrics = []
+
     for code, name in PRODUCTS.items():
 
         data = daily[
@@ -246,24 +256,44 @@ def main():
         .asfreq("D")
         )
 
-        forecast = seasonal_naive_forecast(train_series)
-
-        actual = (
+        validation_series = (
         validation
         .sort_values("date")
         .set_index("date")["quantity"]
-        .reindex(forecast.index)
+        .asfreq("D")
         )
 
-        comparison = pd.DataFrame({
-        "actual": actual,
-        "forecast": forecast
-        })
+        for model_name, forecast_function in models.items():
 
-        print(f"\n{name}")
-        print(comparison)
+            results, metrics = walk_forward_validation(
+            train_series,
+            validation_series,
+            forecast_function
+            )
 
-        print(f"Stvarna prodaja: {actual.sum():.2f}")
-        print(f"Prognozirana prodaja: {forecast.sum():.2f}")
+            print(f"\n{name} - {model_name}")
+
+            print(results.head(7))
+
+            print(f"Broj prognoziranih dana: {len(results)}")
+            print(f"MAE: {metrics['MAE']:.4f}")
+            print(f"RMSE: {metrics['RMSE']:.4f}")
+
+            all_metrics.append({
+            "product": name,
+            "model": model_name,
+            **metrics
+                })
+
+            plot_forecast_comparison(
+            results,
+            name,
+            model_name
+            ).show()
+
+    metrics_df = pd.DataFrame(all_metrics)
+
+    print("\nPOREDJENJE REZULTATA:")
+    print(metrics_df.to_string(index=False))
 if __name__ == "__main__":
     main()

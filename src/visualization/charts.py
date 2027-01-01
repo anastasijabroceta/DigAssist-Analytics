@@ -288,3 +288,32 @@ def plot_pacf(result):
         title="PACF - Parcijalna autokorelacija",
         y_title="Parcijalna autokorelacija"
     )
+def plot_forecast_comparison(results, product_name, model_name):
+
+    fig = go.Figure()
+
+    fig.add_trace(go.Scatter(
+        x=results.index,
+        y=results["actual"],
+        mode="lines",
+        name="Stvarna prodaja",
+        line=dict(color="#2563eb")
+    ))
+
+    fig.add_trace(go.Scatter(
+        x=results.index,
+        y=results["forecast"],
+        mode="lines",
+        name="Prognozirana prodaja",
+        line=dict(color="#f97316", dash="dash")
+    ))
+
+    fig.update_layout(
+        title=f"{product_name} - {model_name}",
+        xaxis_title="Datum",
+        yaxis_title="Kolicina (kom)",
+        hovermode="x unified",
+        template="plotly_white"
+    )
+
+    return fig
