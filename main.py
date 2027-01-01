@@ -39,6 +39,9 @@ from src.analysis.stationarity import calculate_adf
 import pandas as pd
 
 from src.models.seasonal_naive import seasonal_naive_forecast
+from src.evaluation.validation import walk_forward_validation
+from src.models.seasonal_naive import seasonal_naive_forecast
+from src.visualization.charts import plot_forecast_comparison
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -229,13 +232,16 @@ def main():
             print("Zakljucak: Ne odbacujemo nultu hipotezu.")
             print("Potrebno je razmotriti diferenciranje.")
 
-        print("\nSEASONAL NAIVE PROGNOZA:")
+        
+        print("\nSEASONAL NAIVE - WALK FORWARD VALIDACIJA:")
+
+    all_metrics = []
 
     for code, name in PRODUCTS.items():
 
         data = daily[
         daily["product_code"] == code
-        ].copy()
+    ].copy()
 
         train, validation, test = split_time_series(data)
 
@@ -244,26 +250,43 @@ def main():
         .sort_values("date")
         .set_index("date")["quantity"]
         .asfreq("D")
-        )
+    )
 
-        forecast = seasonal_naive_forecast(train_series)
-
-        actual = (
+        validation_series = (
         validation
         .sort_values("date")
         .set_index("date")["quantity"]
-        .reindex(forecast.index)
-        )
+        .asfreq("D")
+    )
 
-        comparison = pd.DataFrame({
-        "actual": actual,
-        "forecast": forecast
-        })
+        results, metrics = walk_forward_validation(
+        train_series,
+        validation_series,
+        seasonal_naive_forecast
+    )
 
         print(f"\n{name}")
-        print(comparison)
 
-        print(f"Stvarna prodaja: {actual.sum():.2f}")
-        print(f"Prognozirana prodaja: {forecast.sum():.2f}")
+        print(results.head(7))
+
+        print(f"Broj prognoziranih dana: {len(results)}")
+        print(f"MAE: {metrics['MAE']:.4f}")
+        print(f"RMSE: {metrics['RMSE']:.4f}")
+
+        all_metrics.append({
+        "product": name,
+        "model": "Seasonal Naive",
+        **metrics
+        })
+        plot_forecast_comparison(
+        results,
+        name,
+        "Seasonal Naive"
+    ).show()
+
+    metrics_df = pd.DataFrame(all_metrics)
+
+    print("\nPOREDJENJE REZULTATA:")
+    print(metrics_df.to_string(index=False))
 if __name__ == "__main__":
     main()
