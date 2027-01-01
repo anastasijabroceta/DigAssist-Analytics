@@ -1,5 +1,6 @@
 from config import DAILY_SALES_FILE
-
+from src.visualization.charts import plot_forecast_comparison
+from evaluation.validation import walk_forward_validation
 from src.preprocessing.pipeline import run_preprocessing
 from src.preprocessing.data_loader import load_daily_sales
 
@@ -39,9 +40,17 @@ from src.analysis.stationarity import calculate_adf
 import pandas as pd
 
 from src.models.seasonal_naive import seasonal_naive_forecast
+<<<<<<< HEAD
 from src.evaluation.validation import walk_forward_validation
 from src.models.seasonal_naive import seasonal_naive_forecast
 from src.visualization.charts import plot_forecast_comparison
+=======
+from src.models.holt_winters import holt_winters_forecast
+models = {
+    "Seasonal Naive": seasonal_naive_forecast,
+    "Holt-Winters": holt_winters_forecast
+}
+>>>>>>> feature/forecasting-models
 def main():
 
     if DAILY_SALES_FILE.exists():
@@ -234,6 +243,10 @@ def main():
 
         
         print("\nSEASONAL NAIVE - WALK FORWARD VALIDACIJA:")
+
+    all_metrics = []
+
+    print("\nWALK FORWARD VALIDACIJA MODELA:")
 
     all_metrics = []
 
